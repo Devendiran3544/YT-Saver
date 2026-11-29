@@ -1,0 +1,36 @@
+name: Build YTSaver APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'YTSaver.zip'
+      - '.github/workflows/build-apk.yml'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Extract project ZIP
+        run: unzip -o YTSaver.zip
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Install Gradle
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q gradle-8.7-bin.zip
+          echo "$PWD/gradle-8.7/bin" >> "$GITHUB_PATH"
+      - name: Build APK
+        run: gradle assembleDebug --stacktrace
+        working-directory: YTSaver
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: YTSaver-debug-apk
+          path: YTSaver/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
